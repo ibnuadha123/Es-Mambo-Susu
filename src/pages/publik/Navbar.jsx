@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import TombolAkun from '../../components/TombolAkun.jsx'
 
 // Bagian Dinda: silakan dirombak. Daftar tautan di bawah mengikuti rute di App.jsx.
 const menu = [
@@ -11,7 +12,6 @@ const menu = [
   ['/testimoni', 'Testimoni'],
   ['/faq', 'FAQ'],
   ['/keranjang', 'Keranjang'],
-  ['/login', 'Masuk'],
 ]
 
 export default function Navbar() {
@@ -23,6 +23,8 @@ export default function Navbar() {
             {label}
           </NavLink>
         ))}
+        {/* Dari Ibnu: Masuk / Riwayat / Admin / Keluar sesuai status login */}
+        <TombolAkun />
       </div>
     </nav>
   )

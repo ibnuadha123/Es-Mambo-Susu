@@ -28,9 +28,10 @@ import Register from './pages/auth/Register.jsx'
 import Faq from './pages/Faq.jsx'
 import Dashboard from './pages/admin/Dashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
+import { ProtectedRoute, AdminRoute } from './components/RuteTerlindung.jsx'
 
-// Catatan: checkout, riwayat, dan /admin akan dilindungi
-// ProtectedRoute/AdminRoute di Fase 3 (login). Untuk sekarang masih terbuka.
+// Checkout dan riwayat wajib login; /admin/* wajib peran admin.
+// Data login: const { user, profile, isAdmin } = useAuth() dari './context/AuthContext.jsx'
 export default function App() {
   return (
     <Routes>
@@ -47,20 +48,24 @@ export default function App() {
         <Route path="/katalog" element={<Katalog />} />
         <Route path="/keranjang" element={<Keranjang />} />
         <Route path="/testimoni" element={<Testimoni />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/riwayat" element={<Riwayat />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/riwayat" element={<Riwayat />} />
+        </Route>
 
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Dashboard />} />
-        <Route path="produk" element={<Produk />} />
-        <Route path="stok" element={<Stok />} />
-        <Route path="pesanan" element={<Pesanan />} />
-        <Route path="penjualan-langsung" element={<PenjualanLangsung />} />
-        <Route path="pembayaran" element={<Pembayaran />} />
-        <Route path="laporan" element={<Laporan />} />
+      <Route element={<AdminRoute />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="produk" element={<Produk />} />
+          <Route path="stok" element={<Stok />} />
+          <Route path="pesanan" element={<Pesanan />} />
+          <Route path="penjualan-langsung" element={<PenjualanLangsung />} />
+          <Route path="pembayaran" element={<Pembayaran />} />
+          <Route path="laporan" element={<Laporan />} />
+        </Route>
       </Route>
     </Routes>
   )

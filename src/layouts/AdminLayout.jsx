@@ -1,4 +1,22 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
+
+function TombolKeluar() {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  async function keluar() {
+    try {
+      await logout()
+    } finally {
+      navigate('/', { replace: true })
+    }
+  }
+  return (
+    <button type="button" onClick={keluar} className="text-left text-pink-300 underline">
+      Keluar
+    </button>
+  )
+}
 
 const menu = [
   ['/admin', 'Dashboard'],
@@ -22,6 +40,7 @@ export default function AdminLayout() {
               {label}
             </NavLink>
           ))}
+          <TombolKeluar />
         </nav>
       </aside>
       <main className="flex-1">
