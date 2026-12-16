@@ -4,9 +4,9 @@ import Footer from '../pages/publik/Footer.jsx'
 
 export default function PublikLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col tema-publik bg-krim text-cokelat">
       <Navbar />
-      <main className="flex-1">
+      <main id="konten" className="flex-1">
         <Outlet />
       </main>
       <Footer />

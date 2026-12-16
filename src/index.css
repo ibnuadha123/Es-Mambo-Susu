@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --color-krim: #fff8ef;
+  --color-susu: #fffdf9;
+  --color-stroberi-50: #fff0f3;
+  --color-stroberi-100: #ffdde4;
+  --color-stroberi-400: #f4708a;
+  --color-stroberi-500: #e8496b;
+  --color-stroberi-600: #d12f55;
+  --color-stroberi-700: #ad2345;
+  --color-langit-50: #eef8fd;
+  --color-langit-100: #d6eefa;
+  --color-langit-500: #3aa6d8;
+  --color-langit-700: #1f6f96;
+  --color-cokelat: #3b2a2f;
+  --color-cokelat-lembut: #6f5a61;
+  --color-mangga: #ffc94d;
+}
+
+@layer base {
+  .tema-publik {
+    font-family: "Nunito", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tema-publik h1,
+  .tema-publik h2,
+  .tema-publik h3 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .tema-publik :focus-visible {
+    outline: 3px solid var(--color-langit-500);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
