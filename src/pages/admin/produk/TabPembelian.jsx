@@ -105,15 +105,15 @@ export default function TabPembelian() {
       </button>
 
       {form && (
-        <form onSubmit={simpan} className="mt-4 grid gap-3 rounded border bg-white p-4 text-sm">
-          <div className="grid gap-3 md:grid-cols-2">
-            <label className="grid gap-1">
+        <form onSubmit={simpan} className="mt-4 grid grid-cols-1 gap-3 rounded border bg-white p-4 text-sm">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <label className="grid min-w-0 gap-1">
               Pemasok
               <select
                 required
                 value={form.id_pemasok}
                 onChange={(e) => setForm({ ...form, id_pemasok: e.target.value })}
-                className="rounded border p-2"
+                className="w-full min-w-0 rounded border p-2"
               >
                 <option value="">Pilih pemasok</option>
                 {pemasok.map((s) => (
@@ -123,26 +123,26 @@ export default function TabPembelian() {
                 ))}
               </select>
             </label>
-            <label className="grid gap-1">
+            <label className="grid min-w-0 gap-1">
               Tanggal
               <input
                 required
                 type="date"
                 value={form.tanggal}
                 onChange={(e) => setForm({ ...form, tanggal: e.target.value })}
-                className="rounded border p-2"
+                className="w-full min-w-0 rounded border p-2"
               />
             </label>
           </div>
 
           <p className="font-bold">Rincian produk</p>
           {form.item.map((b, i) => (
-            <div key={i} className="grid gap-2 md:grid-cols-4">
+            <div key={i} className="grid grid-cols-1 gap-2 md:grid-cols-4">
               <select
                 required
                 value={b.id_produk}
                 onChange={(e) => ubahItem(i, 'id_produk', e.target.value)}
-                className="rounded border p-2"
+                className="w-full min-w-0 rounded border p-2"
               >
                 <option value="">Pilih produk</option>
                 {produk.map((p) => (
@@ -159,7 +159,7 @@ export default function TabPembelian() {
                 placeholder="Jumlah"
                 value={b.jumlah}
                 onChange={(e) => ubahItem(i, 'jumlah', e.target.value)}
-                className="rounded border p-2"
+                className="w-full min-w-0 rounded border p-2"
               />
               <input
                 required
@@ -168,7 +168,7 @@ export default function TabPembelian() {
                 placeholder="Harga beli per satuan (Rp)"
                 value={b.harga_beli}
                 onChange={(e) => ubahItem(i, 'harga_beli', e.target.value)}
-                className="rounded border p-2"
+                className="w-full min-w-0 rounded border p-2"
               />
               <button
                 type="button"

@@ -79,30 +79,30 @@ export default function Produk() {
       </button>
 
       {form && (
-        <form onSubmit={simpan} className="mt-4 grid gap-3 rounded border bg-white p-4 text-sm md:grid-cols-2">
-            <label className="grid gap-1">
+        <form onSubmit={simpan} className="mt-4 grid grid-cols-1 gap-3 rounded border bg-white p-4 text-sm md:grid-cols-2">
+            <label className="grid min-w-0 gap-1">
             Nama
             <input
               required
               maxLength={100}
               value={form.nama}
               onChange={(e) => setForm({ ...form, nama: e.target.value })}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             />
           </label>
-          <label className="grid gap-1">
+          <label className="grid min-w-0 gap-1">
             Jenis
             <select
               value={form.jenis}
               onChange={(e) => setForm({ ...form, jenis: e.target.value })}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             >
               <option value="es">Es</option>
               <option value="minuman">Minuman</option>
               <option value="snack">Snack</option>
             </select>
           </label>
-          <label className="grid gap-1">
+          <label className="grid min-w-0 gap-1">
             Harga (Rp)
             <input
               required
@@ -110,10 +110,10 @@ export default function Produk() {
               min="1"
               value={form.harga}
               onChange={(e) => setForm({ ...form, harga: e.target.value })}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             />
           </label>
-          <label className="grid gap-1">
+          <label className="grid min-w-0 gap-1">
             Foto (opsional, maks 2 MB)
             <input
               type="file"
@@ -128,7 +128,7 @@ export default function Produk() {
                 setPesanForm('')
                 setForm({ ...form, berkas })
               }}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             />
           </label>
           {pesanForm && <p className="text-red-600 md:col-span-2">{pesanForm}</p>}

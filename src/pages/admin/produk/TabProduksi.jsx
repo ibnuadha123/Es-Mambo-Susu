@@ -67,14 +67,14 @@ export default function TabProduksi() {
       </button>
 
       {form && (
-        <form onSubmit={simpan} className="mt-4 grid gap-3 rounded border bg-white p-4 text-sm md:grid-cols-2">
-          <label className="grid gap-1">
+        <form onSubmit={simpan} className="mt-4 grid grid-cols-1 gap-3 rounded border bg-white p-4 text-sm md:grid-cols-2">
+          <label className="grid min-w-0 gap-1">
             Produk
             <select
               required
               value={form.id_produk}
               onChange={(e) => setForm({ ...form, id_produk: e.target.value })}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             >
               <option value="">Pilih produk</option>
               {produk.map((p) => (
@@ -85,17 +85,17 @@ export default function TabProduksi() {
               ))}
             </select>
           </label>
-          <label className="grid gap-1">
+          <label className="grid min-w-0 gap-1">
             Tanggal
             <input
               required
               type="date"
               value={form.tanggal}
               onChange={(e) => setForm({ ...form, tanggal: e.target.value })}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             />
           </label>
-          <label className="grid gap-1">
+          <label className="grid min-w-0 gap-1">
             Jumlah dibuat
             <input
               required
@@ -103,10 +103,10 @@ export default function TabProduksi() {
               min="1"
               value={form.jumlah}
               onChange={(e) => setForm({ ...form, jumlah: e.target.value })}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             />
           </label>
-          <label className="grid gap-1">
+          <label className="grid min-w-0 gap-1">
             Total biaya produksi (Rp)
             <input
               required
@@ -114,7 +114,7 @@ export default function TabProduksi() {
               min="0"
               value={form.biaya}
               onChange={(e) => setForm({ ...form, biaya: e.target.value })}
-              className="rounded border p-2"
+              className="w-full min-w-0 rounded border p-2"
             />
           </label>
           {pesanForm && <p className="text-red-600 md:col-span-2">{pesanForm}</p>}
