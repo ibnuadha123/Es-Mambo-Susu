@@ -36,6 +36,35 @@ async function daftarProduk(): Promise<string> {
     .join('\n')
 }
 
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta'
+let modelCadangan: string | null = null // disimpan selama instance function hidup
+
+// Model Gemini sering dipensiunkan (→ 404). Cari model "flash" stabil yang masih ada.
+async function cariModelFlash(apiKey: string): Promise<string | null> {
+  const res = await fetch(`${GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': apiKey } })
+  if (!res.ok) return null
+  const { models = [] } = await res.json()
+  const cocok = models
+    .filter(
+      (m: { name: string; supportedGenerationMethods?: string[] }) =>
+        m.supportedGenerationMethods?.includes('generateContent') &&
+        /flash/.test(m.name) &&
+        !/preview|exp|tts|image|audio|live|embed/.test(m.name),
+    )
+    .map((m: { name: string }) => m.name.replace('models/', ''))
+  // Utamakan "flash" biasa daripada "flash-lite"; versi terbaru diurutkan dulu.
+  cocok.sort((a: string, b: string) => Number(/lite/.test(a)) - Number(/lite/.test(b)) || b.localeCompare(a, 'en', { numeric: true }))
+  return cocok[0] ?? null
+}
+
+function panggilGemini(model: string, apiKey: string, body: unknown) {
+  return fetch(`${GEMINI}/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body: JSON.stringify(body),
+  })
+}
+
 function instruksi(produk: string) {
   return `Kamu adalah asisten toko "Es Mambo Susu". Jawab dalam bahasa Indonesia yang ramah, singkat (maks. 4 kalimat), tanpa format markdown.
 
@@ -84,18 +113,19 @@ Deno.serve(async (req) => {
   if (contents.length === 0) return json({ error: 'Pesan kosong.' }, 400)
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: instruksi(await daftarProduk()) }] },
-          contents,
-          generationConfig: { temperature: 0.3, maxOutputTokens: 1024 },
-        }),
-      },
-    )
+    const body = {
+      system_instruction: { parts: [{ text: instruksi(await daftarProduk()) }] },
+      contents,
+      // Model baru memakai sebagian token untuk "berpikir", jadi batasnya dibuat longgar.
+      generationConfig: { maxOutputTokens: 2048 },
+    }
+    let res = await panggilGemini(modelCadangan ?? model, apiKey, body)
+    if (res.status === 404) {
+      console.warn(`Model ${modelCadangan ?? model} tidak ditemukan, mencari pengganti...`)
+      modelCadangan = await cariModelFlash(apiKey)
+      console.warn('Model pengganti:', modelCadangan)
+      if (modelCadangan) res = await panggilGemini(modelCadangan, apiKey, body)
+    }
     if (!res.ok) {
       console.error('Gemini error', res.status, await res.text())
       const sibuk = res.status === 429
