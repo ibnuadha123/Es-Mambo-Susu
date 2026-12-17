@@ -8,7 +8,7 @@ export const toko = {
     { hari: 'Minggu', jam: 'Tutup' }
   ],
   telepon: '081260975921',
-  whatsapp: '6281260975921',
+  whatsapp: '6281260975921'
 }
 
 export const menuUtama = [
@@ -70,20 +70,15 @@ export const jenisProduk = [
   { id: 'es', label: 'Es Mambo Susu' },
   { id: 'minuman', label: 'Minuman' },
   { id: 'snack', label: 'Snack' }
-
 ]
+
 export const kategoriFoto = [
   { id: 'produk', label: 'Produk' },
   { id: 'toko', label: 'Suasana Toko' }
 ]
 
-export const foto = [
-  { id: 1, kategori: 'produk', judul: 'Es mambo susu original', jenis: 'es', src: '/images/produk-1.svg' },
-  { id: 2, kategori: 'toko', judul: 'Tampak depan toko', src: '/images/toko-depan.jpg', posisi: 'center 47%' },
-  { id: 3, kategori: 'produk', judul: 'Es mambo susu stroberi', jenis: 'es', src: '/images/produk-2.svg' },
-  { id: 4, kategori: 'produk', judul: 'Minuman segar dingin', jenis: 'minuman', src: '/images/produk-3.svg' },
-  { id: 5, kategori: 'toko', judul: 'Area pemesanan', src: '/images/toko-2.svg' },
-  { id: 6, kategori: 'produk', judul: 'Snack pendamping', jenis: 'snack', src: '/images/produk-4.svg' }
+export const fotoToko = [
+  { id: 'toko-1', judul: 'Tampak depan toko', src: '/images/toko-depan.jpg', posisi: 'center 47%' }
 ]
 
 export const sorotan = [
