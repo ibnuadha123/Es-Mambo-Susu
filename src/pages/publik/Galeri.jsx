@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { supabase, supabaseSiap } from '../../lib/supabase.js'
+import { produk as produkContoh } from '../../data/contoh.js'
 import Ikon from './komponen/Ikon.jsx'
 import JudulHalaman from './komponen/JudulHalaman.jsx'
-import { foto, jenisProduk, kategoriFoto } from './dataToko.js'
+import { fotoToko, jenisProduk, kategoriFoto } from './dataToko.js'
 
 function classTombol(aktif, kecil) {
   const ukuran = kecil ? 'px-4 py-2 text-sm' : 'px-5 py-2.5 text-sm'
@@ -12,19 +14,62 @@ function classTombol(aktif, kecil) {
   }`
 }
 
+function jadikanFoto(baris) {
+  return {
+    id: `produk-${baris.id_produk}`,
+    judul: baris.nama,
+    jenis: baris.jenis,
+    src: baris.foto
+  }
+}
+
 export default function Galeri() {
   const [kategori, setKategori] = useState(kategoriFoto[0].id)
   const [jenis, setJenis] = useState(jenisProduk[0].id)
   const [terpilih, setTerpilih] = useState(null)
+  const [fotoProduk, setFotoProduk] = useState(() =>
+    supabaseSiap
+      ? []
+      : produkContoh.filter(item => item.aktif && item.foto).map(jadikanFoto)
+  )
+  const [status, setStatus] = useState(supabaseSiap ? 'memuat' : 'siap')
   const tombolTutup = useRef(null)
 
-  const daftar = foto.filter(
-    item => item.kategori === kategori && (kategori !== 'produk' || item.jenis === jenis)
-  )
+  useEffect(() => {
+    if (!supabaseSiap) return
+
+    let dibatalkan = false
+
+    supabase
+      .from('produk')
+      .select('id_produk, nama, jenis, foto')
+      .eq('aktif', true)
+      .not('foto', 'is', null)
+      .order('nama')
+      .then(({ data, error }) => {
+        if (dibatalkan) return
+        if (error) {
+          setStatus('gagal')
+          return
+        }
+        setFotoProduk(data.filter(item => item.foto).map(jadikanFoto))
+        setStatus('siap')
+      })
+
+    return () => {
+      dibatalkan = true
+    }
+  }, [])
+
+  const daftar =
+    kategori === 'produk' ? fotoProduk.filter(item => item.jenis === jenis) : fotoToko
   const jumlah = daftar.length
   const besar = jumlah <= 2
+  const memuat = kategori === 'produk' && status === 'memuat'
+  const gagal = kategori === 'produk' && status === 'gagal'
   const terbuka = terpilih !== null
   const aktif = terbuka ? daftar[terpilih] : null
+  const labelJenis = jenisProduk.find(item => item.id === jenis).label
 
   useEffect(() => {
     if (!terbuka) return
@@ -58,6 +103,11 @@ export default function Galeri() {
 
   let kolom = 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
   if (besar) kolom = jumlah === 1 ? 'mx-auto max-w-2xl grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+
+  let pesan = null
+  if (memuat) pesan = 'Memuat foto produk...'
+  else if (gagal) pesan = 'Foto produk belum bisa dimuat. Coba lagi beberapa saat lagi.'
+  else if (jumlah === 0) pesan = `Belum ada foto untuk ${labelJenis}.`
 
   return (
     <>
@@ -104,46 +154,51 @@ export default function Galeri() {
           )}
         </div>
 
-        <p className="mt-6 text-center text-sm text-cokelat-lembut" aria-live="polite">
-          Menampilkan {jumlah} foto
-        </p>
-
-        {jumlah === 0 ? (
-          <p className="mt-6 rounded-2xl bg-white p-8 text-center text-cokelat-lembut">
-            Belum ada foto pada kategori ini.
+        {pesan ? (
+          <p
+            role={gagal ? 'alert' : 'status'}
+            className="mt-8 rounded-2xl bg-white p-8 text-center text-cokelat-lembut"
+          >
+            {pesan}
           </p>
         ) : (
-          <ul className={`mt-6 grid gap-3 sm:gap-5 ${kolom}`}>
-            {daftar.map((item, index) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => setTerpilih(index)}
-                  aria-label={`Perbesar foto: ${item.judul}`}
-                  className={`group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stroberi-100 ${
-                    besar ? 'sm:rounded-3xl' : ''
-                  }`}
-                >
-                  <img
-                    src={item.src}
-                    alt={item.judul}
-                    width="600"
-                    height="450"
-                    loading="lazy"
-                    style={item.posisi ? { objectPosition: item.posisi } : undefined}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <span
-                    className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-cokelat/80 to-transparent pt-8 text-left font-bold text-white ${
-                      besar ? 'px-5 pb-4 text-base sm:text-lg' : 'px-3 pb-2.5 text-xs sm:text-sm'
+          <>
+            <p className="mt-6 text-center text-sm text-cokelat-lembut" aria-live="polite">
+              Menampilkan {jumlah} foto
+            </p>
+
+            <ul className={`mt-6 grid gap-3 sm:gap-5 ${kolom}`}>
+              {daftar.map((item, index) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setTerpilih(index)}
+                    aria-label={`Perbesar foto: ${item.judul}`}
+                    className={`group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stroberi-100 ${
+                      besar ? 'sm:rounded-3xl' : ''
                     }`}
                   >
-                    {item.judul}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+                    <img
+                      src={item.src}
+                      alt={item.judul}
+                      width="600"
+                      height="450"
+                      loading="lazy"
+                      style={item.posisi ? { objectPosition: item.posisi } : undefined}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <span
+                      className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-cokelat/80 to-transparent pt-8 text-left font-bold text-white ${
+                        besar ? 'px-5 pb-4 text-base sm:text-lg' : 'px-3 pb-2.5 text-xs sm:text-sm'
+                      }`}
+                    >
+                      {item.judul}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
 
