@@ -37,12 +37,13 @@ async function daftarProduk(): Promise<string> {
 }
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta'
-let modelCadangan: string | null = null // disimpan selama instance function hidup
+let modelCadangan: string | null = null // model yang terakhir berhasil, disimpan selama instance hidup
 
-// Model Gemini sering dipensiunkan (→ 404). Cari model "flash" stabil yang masih ada.
-async function cariModelFlash(apiKey: string): Promise<string | null> {
+// Model Gemini sering dipensiunkan (→ 404) atau tidak punya kuota gratis (→ 429).
+// Ambil daftar model "flash" stabil yang masih ada untuk API key ini.
+async function daftarModelFlash(apiKey: string): Promise<string[]> {
   const res = await fetch(`${GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': apiKey } })
-  if (!res.ok) return null
+  if (!res.ok) return []
   const { models = [] } = await res.json()
   const cocok = models
     .filter(
@@ -52,9 +53,9 @@ async function cariModelFlash(apiKey: string): Promise<string | null> {
         !/preview|exp|tts|image|audio|live|embed/.test(m.name),
     )
     .map((m: { name: string }) => m.name.replace('models/', ''))
-  // Utamakan "flash" biasa daripada "flash-lite"; versi terbaru diurutkan dulu.
-  cocok.sort((a: string, b: string) => Number(/lite/.test(a)) - Number(/lite/.test(b)) || b.localeCompare(a, 'en', { numeric: true }))
-  return cocok[0] ?? null
+  // Utamakan "flash-lite" (kuota gratis paling longgar, cukup untuk chatbot toko); versi terbaru dulu.
+  cocok.sort((a: string, b: string) => Number(/lite/.test(b)) - Number(/lite/.test(a)) || b.localeCompare(a, 'en', { numeric: true }))
+  return cocok
 }
 
 function panggilGemini(model: string, apiKey: string, body: unknown) {
@@ -119,15 +120,25 @@ Deno.serve(async (req) => {
       // Model baru memakai sebagian token untuk "berpikir", jadi batasnya dibuat longgar.
       generationConfig: { maxOutputTokens: 2048 },
     }
-    let res = await panggilGemini(modelCadangan ?? model, apiKey, body)
-    if (res.status === 404) {
-      console.warn(`Model ${modelCadangan ?? model} tidak ditemukan, mencari pengganti...`)
-      modelCadangan = await cariModelFlash(apiKey)
-      console.warn('Model pengganti:', modelCadangan)
-      if (modelCadangan) res = await panggilGemini(modelCadangan, apiKey, body)
+    const pertama = modelCadangan ?? model
+    let res = await panggilGemini(pertama, apiKey, body)
+    if (res.status === 404 || res.status === 429) {
+      console.warn(`Model ${pertama} gagal (${res.status}):`, await res.text())
+      // Coba maksimal 4 model lain; yang berhasil diingat untuk permintaan berikutnya.
+      const kandidat = (await daftarModelFlash(apiKey)).filter((m) => m !== pertama).slice(0, 4)
+      for (const m of kandidat) {
+        res = await panggilGemini(m, apiKey, body)
+        if (res.ok) {
+          modelCadangan = m
+          console.warn('Pakai model:', m)
+          break
+        }
+        console.warn(`Model ${m} gagal (${res.status})`)
+        if (res.status !== 404 && res.status !== 429) break
+      }
     }
     if (!res.ok) {
-      console.error('Gemini error', res.status, await res.text())
+      console.error('Gemini error', res.status, await res.text().catch(() => ''))
       const sibuk = res.status === 429
       return json({ error: sibuk ? 'Chatbot sedang sibuk, coba lagi sebentar.' : 'Chatbot sedang bermasalah.' }, 502)
     }
