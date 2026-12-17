@@ -1,6 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import PublikLayout from './layouts/PublikLayout.jsx'
-import AdminLayout from './layouts/AdminLayout.jsx'
 
 // Publik (Dinda)
 import Beranda from './pages/publik/Beranda.jsx'
@@ -14,26 +14,32 @@ import Keranjang from './pages/pelanggan/Keranjang.jsx'
 import Checkout from './pages/pelanggan/Checkout.jsx'
 import Riwayat from './pages/pelanggan/Riwayat.jsx'
 import Testimoni from './pages/pelanggan/Testimoni.jsx'
-// Admin produk (Udin)
-import Produk from './pages/admin/produk/Produk.jsx'
-import Stok from './pages/admin/produk/Stok.jsx'
-// Admin penjualan (Naufal)
-import Pesanan from './pages/admin/penjualan/Pesanan.jsx'
-import PenjualanLangsung from './pages/admin/penjualan/PenjualanLangsung.jsx'
-import Pembayaran from './pages/admin/penjualan/Pembayaran.jsx'
-import Laporan from './pages/admin/penjualan/Laporan.jsx'
 // Ibnu
 import Login from './pages/auth/Login.jsx'
 import Register from './pages/auth/Register.jsx'
 import Faq from './pages/Faq.jsx'
-import Dashboard from './pages/admin/Dashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
+
+// Halaman admin dimuat terpisah (lazy) agar pengunjung tidak mengunduh kodenya.
+const AdminLayout = lazy(() => import('./layouts/AdminLayout.jsx'))
+const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'))
+// Admin produk (Udin)
+const Produk = lazy(() => import('./pages/admin/produk/Produk.jsx'))
+const Stok = lazy(() => import('./pages/admin/produk/Stok.jsx'))
+// Admin penjualan (Naufal)
+const Pesanan = lazy(() => import('./pages/admin/penjualan/Pesanan.jsx'))
+const PenjualanLangsung = lazy(() => import('./pages/admin/penjualan/PenjualanLangsung.jsx'))
+const Pembayaran = lazy(() => import('./pages/admin/penjualan/Pembayaran.jsx'))
+const Laporan = lazy(() => import('./pages/admin/penjualan/Laporan.jsx'))
+
+const Memuat = <p className="p-6 text-sm text-gray-500">Memuat...</p>
 import { ProtectedRoute, AdminRoute } from './components/RuteTerlindung.jsx'
 
 // Checkout dan riwayat wajib login; /admin/* wajib peran admin.
 // Data login: const { user, profile, isAdmin } = useAuth() dari './context/AuthContext.jsx'
 export default function App() {
   return (
+    <Suspense fallback={Memuat}>
     <Routes>
       <Route element={<PublikLayout />}>
         <Route path="/" element={<Beranda />} />
@@ -68,5 +74,6 @@ export default function App() {
         </Route>
       </Route>
     </Routes>
+    </Suspense>
   )
 }

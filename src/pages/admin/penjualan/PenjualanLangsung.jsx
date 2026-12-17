@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase.js'
-import { rupiah } from '../../../lib/format.js'
+import { pesanError, rupiah } from '../../../lib/format.js'
 
 export default function PenjualanLangsung() {
   const [produk, setProduk] = useState([])
@@ -59,7 +59,7 @@ export default function PenjualanLangsung() {
     if (e3) return gagal(e3.message)
 
     const { error: e4 } = await supabase.from('pesanan').update({ status: 'selesai' }).eq('id_pesanan', id)
-    if (e4) return gagal(e4.message)
+    if (e4) return gagal(pesanError(e4))
 
     setSukses(`Pesanan #${id} selesai, ${rupiah(total)} (${metode === 'qris' ? 'QRIS' : 'Tunai'}).`)
     setKeranjang({})

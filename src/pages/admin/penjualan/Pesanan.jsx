@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase.js'
-import { rupiah, tanggal } from '../../../lib/format.js'
+import { pesanError, rupiah, tanggal } from '../../../lib/format.js'
 
 const STATUS = {
   menunggu: 'Menunggu',
@@ -36,7 +36,7 @@ export default function Pesanan() {
   async function ubah(pesanan, status) {
     setError('')
     const { error } = await supabase.from('pesanan').update({ status }).eq('id_pesanan', pesanan.id_pesanan)
-    if (error) setError(error.message) // contoh: stok tidak cukup atau pesanan sudah selesai
+    if (error) setError(pesanError(error)) // contoh: stok tidak cukup atau pesanan sudah selesai
     setKonfirmasi(null)
     muat()
   }

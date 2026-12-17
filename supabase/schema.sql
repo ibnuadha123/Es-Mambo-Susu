@@ -238,6 +238,15 @@ create policy "produk: publik baca yang aktif" on public.produk
   for select using (aktif or public.is_admin());
 create policy "produk: admin penuh" on public.produk
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
+-- Pelanggan tetap melihat nama produk nonaktif yang pernah dipesannya (riwayat)
+create policy "produk: baca yang pernah dipesan sendiri" on public.produk
+  for select to authenticated using (exists (
+    select 1
+    from public.detail_pesanan d
+    join public.pesanan p on p.id_pesanan = d.id_pesanan
+    where d.id_produk = produk.id_produk
+      and p.id_pengguna = auth.uid()
+  ));
 
 -- pesanan
 create policy "pesanan: baca milik sendiri" on public.pesanan
@@ -278,6 +287,25 @@ create policy "detail_pembelian: admin penuh" on public.detail_pembelian
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "produksi: admin penuh" on public.produksi
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- STORAGE FOTO PRODUK ------------------------------------
+-- Bucket publik: siapa saja bisa melihat foto lewat URL publik,
+-- hanya admin yang boleh upload, ganti, atau hapus. Maks 2 MB, gambar saja.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('produk-foto', 'produk-foto', true, 2097152, array['image/*'])
+on conflict (id) do nothing;
+
+create policy "produk-foto: admin upload" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'produk-foto' and public.is_admin());
+create policy "produk-foto: admin ubah" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'produk-foto' and public.is_admin())
+  with check (bucket_id = 'produk-foto' and public.is_admin());
+create policy "produk-foto: admin hapus" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'produk-foto' and public.is_admin());
 
 -- ---------- RPC CHECKOUT -------------------------------------------
 -- Pemakaian: supabase.rpc('checkout', {
