@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import Navbar from '../pages/publik/Navbar.jsx'
 import Footer from '../pages/publik/Footer.jsx'
+import Chatbot from '../components/Chatbot.jsx'
 
 export default function PublikLayout() {
   return (
@@ -10,6 +11,7 @@ export default function PublikLayout() {
         <Outlet />
       </main>
       <Footer />
+      <Chatbot />
     </div>
   )
 }
